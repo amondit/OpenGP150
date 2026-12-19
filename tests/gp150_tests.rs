@@ -10826,7 +10826,7 @@ fn amp_mix_dedicated_category_dual_nam_and_phase_coherence() {
         fw_node::FwNode, migrate_legacy_preset_bytes, nam::{NamA2LiteEngine, OPNM_WIRE_LEN},
     };
 
-    assert_eq!(CATEGORY_COUNT, 13);
+    assert_eq!(CATEGORY_COUNT, 14);
     assert_eq!(MODELS[7].len(), 5, "AMPMIX must be removed from EQ category");
     let mix_eid = effect_id_for_model(CAT_AMP_MIX, 0);
     assert_eq!(effect_category_from_id(mix_eid, 2), CAT_AMP_MIX);
@@ -15007,7 +15007,6 @@ fn live_hw_midi_and_dsp_latency_benchmark() {
         nd.overrun_skips,
     );
 }
-
 
 
 

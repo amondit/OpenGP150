@@ -54,6 +54,9 @@ class MainViewModel : ViewModel() {
         private set
     var installedFwVersion by mutableStateOf<String?>(null)
         private set
+    private var usbFxLoopGeneration by mutableStateOf(-1)
+    val supportsUsbFxLoop: Boolean
+        get() = usbFxLoopGeneration == connectionGeneration
     var batteryPct by mutableIntStateOf(255)
         private set
     var batteryCharging by mutableStateOf(false)
@@ -413,7 +416,12 @@ class MainViewModel : ViewModel() {
     fun refreshAll() {
         viewModelScope.launch {
             if (connectionKind != TransportKind.DEMO) {
-                installedFwVersion = transport.getCustomInfo()?.displayVersion
+                val generation = connectionGeneration
+                val info = transport.getCustomInfo()
+                if (generation == connectionGeneration) {
+                    installedFwVersion = info?.displayVersion
+                    usbFxLoopGeneration = if (info?.supportsUsbFxLoop == true) generation else -1
+                }
             } else {
                 installedFwVersion = null
             }
@@ -597,8 +605,16 @@ class MainViewModel : ViewModel() {
         }
     }
 
+    fun canAddUsbFxLoop(slot: Int): Boolean = supportsUsbFxLoop && preset.modules.none {
+        it.slot != slot && BlockCatalog.categoryFromId(it.slot, it.effectId) == BlockCatalog.CAT_USB_FX_LOOP
+    }
+
     fun setBlockEffect(slot: Int, effectId: Long) {
         if (preset.modules.getOrNull(slot) == null) return
+        if (BlockCatalog.categoryFromId(slot, effectId) == BlockCatalog.CAT_USB_FX_LOOP && !canAddUsbFxLoop(slot)) {
+            statusText = "USB FX Loop requires compatible firmware and one loop block per preset."
+            return
+        }
         val enabled = !BlockCatalog.isEmptyEffect(effectId)
         val updatedRaw = preset.modules.map {
             if (it.slot == slot) it.copy(effectId = effectId, enabled = enabled) else it
@@ -714,6 +730,10 @@ class MainViewModel : ViewModel() {
     }
 
     fun updateGlobal(next: GlobalSettings) {
+        if (next.usbMode == 3 && !supportsUsbFxLoop) {
+            statusText = "USB FX Loop requires compatible firmware."
+            return
+        }
         global = next
         viewModelScope.launch { transport.setGlobal(next)?.let { global = it } }
     }

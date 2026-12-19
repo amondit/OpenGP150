@@ -29,6 +29,8 @@ Open-source (**GPL-3.0-only**), clean-room bare-metal firmware, real-time guitar
 - **12-Block Real-Time Stereo DSP Engine (`48 kHz`, `64`-sample block):**
   - 1:1 analog/studio circuit topologies across Overdrive/Distortion/Fuzz (`720.5 Hz` non-inverting soft-clipper & `+20 dB` boost taper, ganged clean-blend, reverse-filter slew-limited distortion, passive/active tone stacks), 2-stage Opto/VCA/FET dynamics, inductor Wah, BBD Chorus/Flanger/Delay, Spring/FDN Reverb, `<1 ms` Noise Gate, **`AMP MIX`** (Dual Amp / Dual NAM A+B), **`5-Band Parametric EQ`**, **`Stereo Delay`**, **Gapless Gigging Scenes (`S1..S4`)**, and a **`3-Minute` (`180 s`) SEMC SDRAM Hardware Looper** (`Pre-FX | Post-FX`).
   - Hardware-safe **`AUTO` (`528–792 MHz`)** + session **`EXTREME` (`864 MHz @ 1.400 V`)** DVFS with `TEMPMON` thermal/battery safety guard, glitch-free Bluetooth A2DP stereo alignment (`BtStereoAligner`), and debounced `Norm 1.0` / `Fine 0.1` encoder stepping (`EncoderFilter`).
+- **USB FX Loop (High Speed, 48 kHz):** Insert a stereo USB host between any two effects to run an external amp model or DSP.
+  See [USB FX Loop setup](#usb-fx-loop-setup) for routing and recording.
 - **Unified Multi-Action MIDI Engine, Visual Stomp GUI, Footswitches & Help Guide:**
   - Simultaneous `USB-MIDI`, RFC 7612 **MMA `BLE MIDI`**, and **`TRS MIDI`** (`LPUART1` on `EXP/FS` jack mode `2`), plus a Desktop & Android **BT MIDI Controller Bridge** for wireless BLE MIDI pedals.
   - Multi-action switch & MIDI CC assignments: **Multi-Block Toggle** (e.g. `DLY + RVB`), **Exclusive A/B Block Swap** (`AMP ↔ NAM` with click-free `5 ms` crossfade), **Tuner Toggle**, 4-tap running-average **Tap Tempo** (`2.5 s` timeout), **Scenes (`S1..S4`, `Scene+`, `Scene-`)**, **Looper (`Rec/Play`, `Stop`, `Undo/Clear`, `Level`)**, **`Toggle on Press | Follow CC | Momentary`** trigger modes, 1-click **`4-Switch MIDI (A-D)`** quick setup template, and **Visual | List** GUI mode with a 2x6 FX Icon Grid + one-tap **`MIDI Learn`**.
@@ -48,6 +50,32 @@ Open-source (**GPL-3.0-only**), clean-room bare-metal firmware, real-time guitar
   - Flash directly from Desktop CLI/Suite OR the **Android USB-C OTG Firmware Updater** (supports App Mode bulk transfer, Mode 2 USB Bootloader `0x0187`, GitHub Release downloads, local `.bin` picker, and full pre-flash safety verification).
 
 ---
+
+## USB FX Loop setup
+
+1. On the pedal, open **Global → USB Mode** and select **FX Loop**. Insert one **USB FX Loop** block after your pre-effects and before the
+   cab and post-effects. Turn off any internal amp block that the host will replace.
+2. On the connected USB host, open the GP-150 at **48 kHz over High-Speed USB**. Route only inputs **1–2** through your DSP graph and back
+   to outputs **1–2**. Start with stereo pass-through at low output volume. For a GP-150 cab block, use an amp-only capture or disable
+   the host's cab. For a mono plugin, explicitly configure the desired stereo return on the host.
+3. If recording, capture **5–6** on that same host, with monitoring disabled for those tracks. Never route the wet recording pair back to
+   outputs **1–2**: that creates a feedback loop. Stop the host routing before switching the pedal back to Normal, Dry, or Reamp.
+
+| Host channels | FX Loop mode |
+| --- | --- |
+| Inputs 1–2 | Insert send; silent if the block is bypassed, suspended, or absent |
+| Inputs 3–4 | Dry guitar DI |
+| Inputs 5–6 | Post-cab/post-FX guitar, before the USB/BT/drum monitor mix |
+| Outputs 1–2 | Insert return only; no direct USB monitor path |
+| Outputs 3–4 | Ignored in FX Loop mode |
+
+The block's LCD page shows return status, playback underruns, and dropped playback frames. An enabled block mutes the guitar if the host
+stops sending usable audio frames; bypass it for local audio. A host streaming digital silence is still connected. The pedal's USB Rec
+setting scales DI and wet recording, not the send. The USB host mixer can still attenuate or mute the send and return.
+
+For headless model browsing and parameter control, see the [external DSP host guide](docs/EXTERNAL_HOST.md). The USB descriptors
+are unchanged, and recording shares the same connected host. Round-trip latency depends on the host, audio buffers, and model.
+Switch to **Normal** and remove the loop block from presets before downgrading firmware: older versions do not recognize the block or mode.
 
 ## Latency & Performance Tests
 

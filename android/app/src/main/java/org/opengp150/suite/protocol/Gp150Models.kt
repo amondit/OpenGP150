@@ -69,7 +69,7 @@ data class GlobalSettings(
         out[3] = if (noCabRight) 1 else 0
         out[4] = usbAudioVol.coerceIn(0, 100).toByte()
         out[5] = usbRecVol.coerceIn(0, 100).toByte()
-        out[6] = usbMode.coerceIn(0, 2).toByte()
+        out[6] = usbMode.coerceIn(0, 3).toByte()
         out[7] = btVol.coerceIn(0, 100).toByte()
         out[8] = midiChannel.coerceIn(0, 16).toByte()
         out[9] = midiInSource.coerceIn(0, 3).toByte()
@@ -185,7 +185,7 @@ data class GlobalSettings(
                 noCabRight = bytes[3].toInt() != 0,
                 usbAudioVol = (bytes[4].toInt() and 0xFF).coerceIn(0, 100),
                 usbRecVol = (bytes[5].toInt() and 0xFF).coerceIn(0, 100),
-                usbMode = (bytes[6].toInt() and 0xFF).coerceIn(0, 2),
+                usbMode = (bytes[6].toInt() and 0xFF).coerceIn(0, 3),
                 btVol = (bytes[7].toInt() and 0xFF).coerceIn(0, 100),
                 midiChannel = (bytes[8].toInt() and 0xFF).coerceIn(0, 16),
                 midiInSource = midiSrc,
@@ -635,6 +635,7 @@ data class CustomFwInfoSnapshot(
     val sampleRate: Int,
     val blockSamples: Int,
     val banner: String,
+    val supportsUsbFxLoop: Boolean = false,
 ) {
     val displayVersion: String
         get() = versionStr?.takeIf { it.isNotBlank() } ?: "$major.$minor.$patch"
@@ -675,6 +676,7 @@ data class CustomFwInfoSnapshot(
                 sampleRate = sr,
                 blockSamples = bs,
                 banner = banner,
+                supportsUsbFxLoop = bytes[7].toInt() and 0x02 != 0,
             )
         }
     }
