@@ -69,7 +69,7 @@ data class GlobalSettings(
         out[3] = if (noCabRight) 1 else 0
         out[4] = usbAudioVol.coerceIn(0, 100).toByte()
         out[5] = usbRecVol.coerceIn(0, 100).toByte()
-        out[6] = usbMode.coerceIn(0, 3).toByte()
+        out[6] = usbMode.coerceIn(0, USB_MODE_FX_LOOP).toByte()
         out[7] = btVol.coerceIn(0, 100).toByte()
         out[8] = midiChannel.coerceIn(0, 16).toByte()
         out[9] = midiInSource.coerceIn(0, 3).toByte()
@@ -132,6 +132,7 @@ data class GlobalSettings(
 
     companion object {
         const val WIRE_LEN = 64
+        const val USB_MODE_FX_LOOP = 3
 
         fun decode(bytes: ByteArray): GlobalSettings? {
             if (bytes.size < 21) return null
@@ -185,7 +186,7 @@ data class GlobalSettings(
                 noCabRight = bytes[3].toInt() != 0,
                 usbAudioVol = (bytes[4].toInt() and 0xFF).coerceIn(0, 100),
                 usbRecVol = (bytes[5].toInt() and 0xFF).coerceIn(0, 100),
-                usbMode = (bytes[6].toInt() and 0xFF).coerceIn(0, 3),
+                usbMode = (bytes[6].toInt() and 0xFF).coerceIn(0, USB_MODE_FX_LOOP),
                 btVol = (bytes[7].toInt() and 0xFF).coerceIn(0, 100),
                 midiChannel = (bytes[8].toInt() and 0xFF).coerceIn(0, 16),
                 midiInSource = midiSrc,
@@ -643,6 +644,7 @@ data class CustomFwInfoSnapshot(
     companion object {
         const val LEGACY_WIRE_LEN = 44
         const val WIRE_LEN = 64
+        private const val CAP_USB_FX_LOOP = 1 shl 1
 
         fun decode(bytes: ByteArray): CustomFwInfoSnapshot? {
             if (bytes.size < LEGACY_WIRE_LEN) return null
@@ -676,7 +678,7 @@ data class CustomFwInfoSnapshot(
                 sampleRate = sr,
                 blockSamples = bs,
                 banner = banner,
-                supportsUsbFxLoop = bytes[7].toInt() and 0x02 != 0,
+                supportsUsbFxLoop = bytes[7].toInt() and CAP_USB_FX_LOOP != 0,
             )
         }
     }
